@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sprint Details - BugFlow</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 30px;
+            color: #263248;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header, .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1 { margin-top: 0; }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #eef2ff;
+        }
+
+        .stat h2 {
+            margin: 8px 0 0;
+            font-size: 30px;
+        }
+
+        .pending { background: #fff4df; }
+        .completed { background: #e5f8ed; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th { background: #f1f4fa; }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #3156c8;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" href="{{ url_for('sprints') }}">← Back to Sprints</a>
+
+    <div class="header">
+        <h1>{{ sprint[1] }}</h1>
+        <p><strong>Sprint ID:</strong> {{ sprint[0] }}</p>
+        <p><strong>Start Date:</strong> {{ sprint[2] }}</p>
+        <p><strong>End Date:</strong> {{ sprint[3] }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Total Issues</p>
+            <h2>{{ issues|length }}</h2>
+        </div>
+
+        <div class="stat pending">
+            <p>Pending Issues</p>
+            <h2>{{ pending }}</h2>
+        </div>
+
+        <div class="stat completed">
+            <p>Completed Issues</p>
+            <h2>{{ completed }}</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Sprint Issues</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project</th>
+                    <th>Title</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td>{{ issue[0] }}</td>
+                    <td>{{ issue[1] }}</td>
+                    <td>{{ issue[2] }}</td>
+                    <td>{{ issue[3] }}</td>
+                    <td>{{ issue[4] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        No issues assigned to this sprint yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

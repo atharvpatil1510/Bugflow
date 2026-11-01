@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BugFlow - Product Backlog</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #1e3a8a;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        select {
+            padding: 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            width: 150px;
+        }
+
+        button {
+            padding: 9px 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .empty {
+            color: #6b7280;
+            padding: 20px 0;
+        }
+
+        .backlog-count {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .action-form {
+            min-width: 170px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📋 BugFlow Product Backlog</h1>
+
+    <p>
+        Manage unassigned bugs and organize them into development sprints.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+
+        <h2>📌 Backlog Issues</h2>
+
+        <p class="backlog-count">
+            Total Unassigned Issues: {{ issues|length }}
+        </p>
+
+        {% if issues %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Project</th>
+                    <th>Title</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Assign Sprint</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for issue in issues %}
+
+                <tr>
+                    <td>{{ issue[0] }}</td>
+                    <td>{{ issue[1] }}</td>
+                    <td>{{ issue[2] }}</td>
+                    <td>{{ issue[3] }}</td>
+                    <td>{{ issue[4] }}</td>
+
+                    <td>
+                        {% if sprints %}
+
+                        <form class="action-form"
+                              method="POST"
+                              action="{{ url_for('assign_to_sprint', bug_id=issue[0]) }}">
+
+                            <select name="sprint_id" required>
+                                <option value="">Select Sprint</option>
+
+                                {% for sprint in sprints %}
+                                <option value="{{ sprint[0] }}">
+                                    {{ sprint[1] }}
+                                </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit">
+                                Assign
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span>No sprints available</span>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p class="empty">
+            🎉 No unassigned issues found in the Product Backlog.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    <p>
+        <a href="{{ url_for('sprints') }}">
+            ← Sprint Management
+        </a>
+    </p>
+
+    <p>
+        <a href="{{ url_for('dashboard') }}">
+            ← Back to Dashboard
+        </a>
+    </p>
+
+</div>
+
+</body>
+</html>

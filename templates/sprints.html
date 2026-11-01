@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BugFlow - Sprint Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 30px;
+            color: #263248;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 6px 4px 6px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        button, .view-link {
+            background: #3156c8;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .sprint-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .sprint-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .stats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .stats span {
+            background: #eef2ff;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .pending {
+            background: #fff2d9 !important;
+        }
+
+        .completed {
+            background: #e2f7e9 !important;
+        }
+
+        .backlog-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #3156c8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        h1, h2, h3 { margin-top: 0; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>BugFlow - Sprint Management</h1>
+
+    <div class="card">
+        <h2>Create New Sprint</h2>
+
+        <form method="POST">
+            <input type="text" name="sprint_name"
+                   placeholder="Sprint Name" required>
+
+            <input type="date" name="start_date" required>
+
+            <input type="date" name="end_date" required>
+
+            <button type="submit">Create Sprint</button>
+        </form>
+    </div>
+
+    <h2>Available Sprints</h2>
+
+    <div class="sprint-grid">
+
+        {% for sprint in sprints %}
+
+        <div class="sprint-card">
+
+            <h3>{{ sprint[1] }}</h3>
+
+            <p><strong>Sprint ID:</strong> {{ sprint[0] }}</p>
+
+            <p><strong>Start:</strong> {{ sprint[2] }}</p>
+
+            <p><strong>End:</strong> {{ sprint[3] }}</p>
+
+            <div class="stats">
+                <span>Total: {{ sprint[4] }}</span>
+                <span class="pending">Pending: {{ sprint[6] }}</span>
+                <span class="completed">Completed: {{ sprint[5] }}</span>
+            </div>
+
+            <a class="view-link"
+               href="{{ url_for('sprint_details', sprint_id=sprint[0]) }}">
+                View Sprint Backlog
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <p>No sprints created yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <p>
+        <a href="{{ url_for('backlog') }}">← Open Product Backlog</a>
+    </p>
+
+</div>
+</body>
+</html>
