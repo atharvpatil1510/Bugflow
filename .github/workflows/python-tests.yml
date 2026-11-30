@@ -30,7 +30,7 @@ jobs:
           fi
           pip install pytest
 
-            - name: Validate Python files
+      - name: Validate Python files
         run: |
           python -m py_compile test_bugflow.py
       - name: Run automated tests
