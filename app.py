@@ -2207,542 +2207,775 @@ def reports():
         cursor.close()
         connection.close()
 
-    return render_template_string("""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>BugFlow | Bug Reports</title>
+        return render_template_string("""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BugFlow | Bug Reports</title>
 
-        <style>
-            * { box-sizing: border-box; }
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-            body {
-                margin: 0;
-                padding: 30px;
-                font-family: Arial, sans-serif;
-                background: #f3f6fc;
-                color: #1e293b;
-            }
+        body {
+            margin: 0;
+            padding: 28px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fc;
+            color: #1e293b;
+        }
 
-            .container {
-                max-width: 1500px;
-                margin: auto;
-            }
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
 
-            .header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 15px;
-                margin-bottom: 25px;
-            }
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
 
-            h1 {
-                margin: 0 0 8px;
-                color: #172554;
-            }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
 
-            .subtitle {
-                color: #64748b;
-                margin: 0;
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #2563eb;
+            color: white;
+            font-size: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 27px;
+            color: #172554;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* SUMMARY CARDS */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 14px #0f172a08;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .summary-number {
+            display: block;
+            margin-top: 10px;
+            font-size: 28px;
+            font-weight: 750;
+            color: #1e293b;
+        }
+
+        .summary-total {
+            border-left: 4px solid #2563eb;
+        }
+
+        .summary-open {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .summary-progress {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .summary-resolved {
+            border-left: 4px solid #16a34a;
+        }
+
+        /* FILTER SECTION */
+        .filter-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 23px;
+            box-shadow: 0 4px 14px #0f172a08;
+        }
+
+        .filter-heading {
+            margin: 0 0 15px;
+            color: #172554;
+            font-size: 15px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+            gap: 10px;
+        }
+
+        input, select, textarea, button {
+            font-family: inherit;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            background: white;
+            color: #334155;
+            font-size: 12px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px #3b82f61a;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: #2563eb;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #eef2ff;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e7ff;
+        }
+
+        /* ISSUE LIST HEADER */
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: #172554;
+            font-size: 19px;
+        }
+
+        .result-count {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* ISSUE CARD */
+        .issue-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px #0f172a08;
+            transition: 0.2s;
+        }
+
+        .issue-card:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 7px 20px #2563eb12;
+        }
+
+        .issue-main {
+            padding: 21px;
+        }
+
+        .issue-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .issue-title-area {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .issue-id {
+            display: inline-block;
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 750;
+            margin-bottom: 10px;
+        }
+
+        .issue-title {
+            display: block;
+            border: none;
+            background: transparent;
+            padding: 0;
+            color: #172554;
+            font-size: 17px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .issue-title:hover {
+            color: #2563eb;
+        }
+
+        .issue-project {
+            margin-top: 7px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .issue-badges {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .critical {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .high {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .medium {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .low {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .open {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .closed {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .unknown {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* ISSUE INFORMATION */
+        .issue-meta {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 17px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .meta-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: 0.4px;
+        }
+
+        .meta-value {
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* ACTION AREA */
+        .issue-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 14px 21px;
+            background: #f8faff;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .action-forms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .action-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .action-form select {
+            max-width: 175px;
+            min-width: 115px;
+            padding: 9px;
+            border: 1px solid #dbe3ef;
+            border-radius: 7px;
+            background: white;
+            font-size: 11px;
+        }
+
+        .action-form button {
+            padding: 9px 12px;
+            font-size: 11px;
+        }
+
+        .assigned-label {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .assigned-label strong {
+            color: #334155;
+        }
+
+        /* EXPANDED DETAILS */
+        .bug-details {
+            display: none;
+            padding: 22px;
+            background: #f8faff;
+            border-top: 1px solid #dbeafe;
+        }
+
+        .bug-details.show {
+            display: block;
+        }
+
+        .details-heading {
+            margin: 0 0 13px;
+            font-size: 14px;
+            color: #172554;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .detail-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .description-text {
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .created-date {
+            margin-top: 14px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* ACTIVITY AND COMMENTS */
+        .activity-item,
+        .comment-item,
+        .attachment-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 12px;
+            margin-bottom: 9px;
+            background: #fbfdff;
+        }
+
+        .activity-header,
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .activity-author,
+        .comment-author {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .activity-date,
+        .comment-date {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .activity-message,
+        .comment-text {
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 9px 0 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .empty-message {
+            padding: 15px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 9px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .count-label {
+            float: right;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 10px;
+        }
+
+        /* COMMENT FORM */
+        .comment-form {
+            margin-top: 13px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 11px;
+            resize: vertical;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .comment-form button {
+            margin-top: 9px;
+        }
+
+        /* ATTACHMENTS */
+        .attachment-item {
+            font-size: 12px;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .attachment-date {
+            display: block;
+            margin-top: 5px;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .view-link {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 8px;
+        }
+
+        .attachment-form {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .attachment-form input {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 11px;
+        }
+
+        /* PAGINATION */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 17px;
+            margin-top: 22px;
+        }
+
+        .pagination-info {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .page-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-button {
+            display: inline-block;
+            padding: 9px 13px;
+            border: 1px solid #dbe3ef;
+            border-radius: 7px;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .page-button:hover {
+            background: #eff6ff;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 55px 20px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            color: #172554;
+        }
+
+        .footer {
+            display: flex;
+            gap: 20px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1050px) {
+            .filter-form {
+                grid-template-columns: repeat(3, 1fr);
             }
 
             .summary {
-                display: flex;
-                gap: 12px;
-                flex-wrap: wrap;
-                margin-bottom: 22px;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .issue-meta {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
             }
 
             .summary-card {
-                background: white;
-                padding: 17px 22px;
-                border-radius: 12px;
-                box-shadow: 0 3px 12px #0f172a0b;
-                border: 1px solid #e2e8f0;
+                padding: 14px;
             }
 
-            .summary-card span {
-                display: block;
-                color: #64748b;
-                font-size: 13px;
-                margin-bottom: 7px;
+            .filter-form {
+                grid-template-columns: 1fr;
             }
 
-            .summary-card strong {
-                font-size: 23px;
-                color: #1d4ed8;
+            .details-grid {
+                grid-template-columns: 1fr;
             }
 
-            .toolbar {
-                display: flex;
-                gap: 10px;
-                align-items: center;
-                flex-wrap: wrap;
-                background: white;
+            .issue-meta {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .issue-main {
                 padding: 16px;
-                border-radius: 12px 12px 0 0;
-                border: 1px solid #e2e8f0;
             }
 
-            input, select, button, .button-link {
-                padding: 10px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 7px;
-                font-size: 13px;
+            .issue-actions {
+                padding: 14px;
             }
 
-            input {
-                min-width: 230px;
+            .action-forms {
+                width: 100%;
+            }
+
+            .action-form {
+                width: 100%;
+            }
+
+            .action-form select {
                 flex: 1;
-            }
-
-            button {
-                background: #2563eb;
-                color: white;
-                border: none;
-                cursor: pointer;
-                font-weight: bold;
-            }
-
-            button:hover {
-                background: #1d4ed8;
-            }
-
-            .clear-link, .nav-link {
-                color: #2563eb;
-                text-decoration: none;
-                font-weight: bold;
-                font-size: 13px;
-            }
-
-            .table-card {
-                background: white;
-                border: 1px solid #e2e8f0;
-                border-top: none;
-                border-radius: 0 0 12px 12px;
-                overflow: hidden;
-                box-shadow: 0 5px 20px #0f172a0a;
-            }
-
-            .table-scroll {
-                width: 100%;
-                overflow-x: auto;
-            }
-
-            table {
-                width: 100%;
-                min-width: 1600px;
-                border-collapse: separate;
-                border-spacing: 0;
-                text-align: left;
-            }
-
-            thead th {
-                background: #172554;
-                color: white;
-                padding: 16px 14px;
-                font-size: 12px;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                white-space: nowrap;
-            }
-
-            tbody td {
-                padding: 15px 14px;
-                border-bottom: 1px solid #e9eef5;
-                font-size: 13px;
-                vertical-align: middle;
-            }
-
-            tbody tr:nth-child(even) {
-                background: #f8faff;
-            }
-
-            tbody tr:hover {
-                background: #eef4ff;
-            }
-
-            tbody tr:last-child td {
-                border-bottom: none;
-            }
-
-            .bug-id {
-                color: #2563eb;
-                font-weight: bold;
-                white-space: nowrap;
-            }
-
-            .bug-title {
-                cursor: pointer;
-                color: #1d4ed8;
-                font-weight: bold;
-                min-width: 190px;
-            }
-
-            .bug-title:hover {
-                color: #1e40af;
-            }
-
-            .toggle-icon {
-                margin-left: 6px;
-                font-size: 12px;
-            }
-
-            .description {
-                display: block;
-                color: #475569;
-                font-size: 12px;
-                font-weight: 400;
-                margin-top: 9px;
-                max-width: 300px;
-                line-height: 1.7;
-                padding: 10px 12px;
-                background: #f8fafc;
-                border-left: 3px solid #60a5fa;
-                border-radius: 5px;
-                overflow-wrap: anywhere;
-                white-space: normal;
+                max-width: none;
             }
 
             .bug-details {
-                display: none;
-                margin-top: 12px;
-                padding: 16px;
-                background: #f8fafc;
-                border: 1px solid #dbeafe;
-                border-radius: 12px;
-                max-width: 380px;
+                padding: 14px;
             }
+        }
+    </style>
+</head>
 
-            .bug-details.show {
-                display: block;
-            }
+<body>
 
-            .bug-time {
-                margin-top: 10px;
-                color: #64748b;
-                font-size: 12px;
-            }
+<div class="container">
 
-            .comments-heading {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin: 16px 0 12px;
-            }
-
-            .comments-heading h4 {
-                margin: 0;
-                color: #172554;
-                font-size: 15px;
-            }
-
-            .comment-count {
-                background: #dbeafe;
-                color: #1d4ed8;
-                padding: 4px 9px;
-                border-radius: 20px;
-                font-size: 11px;
-                font-weight: bold;
-            }
-
-            .comment-card {
-                background: white;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
-                padding: 13px;
-                margin-bottom: 10px;
-            }
-
-            .comment-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 6px;
-            }
-
-            .comment-author {
-                color: #1d4ed8;
-                font-size: 12px;
-                font-weight: bold;
-            }
-
-            .comment-date {
-                color: #94a3b8;
-                font-size: 10px;
-            }
-
-            .comment-text {
-                color: #334155;
-                font-size: 12px;
-                line-height: 1.6;
-                margin: 10px 0 0;
-                white-space: pre-wrap;
-                overflow-wrap: anywhere;
-            }
-
-            .no-comments {
-                text-align: center;
-                padding: 16px 10px;
-                color: #94a3b8;
-                background: white;
-                border: 1px dashed #cbd5e1;
-                border-radius: 9px;
-                font-size: 12px;
-            }
-
-            .comment-form {
-                margin-top: 15px;
-                padding: 12px;
-                background: white;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
-            }
-
-            .comment-form textarea {
-                width: 100%;
-                min-height: 75px;
-                padding: 11px;
-                border: 1px solid #cbd5e1;
-                border-radius: 8px;
-                resize: vertical;
-                font-family: Arial, sans-serif;
-                font-size: 12px;
-                outline: none;
-            }
-
-            .comment-form textarea:focus {
-                border-color: #3b82f6;
-                box-shadow: 0 0 0 3px #3b82f61a;
-            }
-
-            .comment-form button {
-                margin-top: 9px;
-                padding: 10px 15px;
-                border-radius: 7px;
-                background: #2563eb;
-                color: white;
-                font-size: 12px;
-            }
-
-            .attachment-section {
-                margin-top: 16px;
-                padding: 12px;
-                background: white;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
-            }
-
-            .attachment-section h4 {
-                margin: 0 0 12px;
-                color: #172554;
-                font-size: 14px;
-            }
-
-            .attachment-item {
-                padding: 9px;
-                margin-bottom: 7px;
-                background: #f8fafc;
-                border-radius: 7px;
-                overflow-wrap: anywhere;
-                font-size: 12px;
-            }
-
-            .attachment-item small {
-                display: block;
-                margin-top: 4px;
-                color: #64748b;
-            }
-
-            .attachment-form input {
-                width: 100%;
-                min-width: 0;
-                margin-bottom: 9px;
-            }
-
-            .attachment-form button {
-                padding: 9px 13px;
-                font-size: 12px;
-            }
-
-            .project {
-                font-weight: 600;
-                color: #475569;
-            }
-
-            .badge {
-                display: inline-block;
-                padding: 6px 10px;
-                border-radius: 20px;
-                font-size: 11px;
-                font-weight: bold;
-                white-space: nowrap;
-            }
-
-            .critical {
-                background: #fee2e2;
-                color: #b91c1c;
-            }
-
-            .high {
-                background: #ffedd5;
-                color: #c2410c;
-            }
-
-            .medium {
-                background: #dbeafe;
-                color: #1d4ed8;
-            }
-
-            .low {
-                background: #e2e8f0;
-                color: #475569;
-            }
-
-            .open {
-                background: #fef3c7;
-                color: #92400e;
-            }
-
-            .in-progress {
-                background: #dbeafe;
-                color: #1e40af;
-            }
-
-            .resolved, .closed {
-                background: #dcfce7;
-                color: #166534;
-            }
-
-            .unknown {
-                background: #e2e8f0;
-                color: #475569;
-            }
-
-            .assignee {
-                color: #334155;
-                font-weight: 600;
-                white-space: nowrap;
-            }
-
-            .table-form {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                min-width: 190px;
-            }
-
-            .table-form select {
-                width: 130px;
-                min-width: 0;
-                background: white;
-            }
-
-            .table-form button {
-                padding: 10px;
-                white-space: nowrap;
-            }
-
-            .pagination {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 12px;
-                flex-wrap: wrap;
-                padding: 18px;
-                background: white;
-                border-top: 1px solid #e2e8f0;
-            }
-
-            .pagination-links {
-                display: flex;
-                gap: 8px;
-            }
-
-            .page-button {
-                display: inline-block;
-                padding: 9px 13px;
-                border: 1px solid #cbd5e1;
-                border-radius: 7px;
-                text-decoration: none;
-                color: #1e40af;
-                font-size: 13px;
-                font-weight: bold;
-            }
-
-            .page-button:hover {
-                background: #eff6ff;
-            }
-
-            .empty {
-                padding: 35px;
-                text-align: center;
-                color: #64748b;
-            }
-
-            .footer {
-                margin-top: 22px;
-                display: flex;
-                gap: 20px;
-                flex-wrap: wrap;
-            }
-
-            @media (max-width: 700px) {
-                body {
-                    padding: 14px;
-                }
-
-                .header h1 {
-                    font-size: 23px;
-                }
-
-                .toolbar {
-                    align-items: stretch;
-                }
-
-                input {
-                    min-width: 100%;
-                }
-            }
-        </style>
-    </head>
-
-    <body>
-    <div class="container">
-
-        <div class="header">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">🐞</div>
             <div>
-                <h1>🐞 BugFlow Reports</h1>
-                <p class="subtitle">
-                    Manage, assign and track software defects
-                </p>
-            </div>
-            <a class="nav-link" href="/">← Back to Dashboard</a>
-        </div>
-
-        <div class="summary">
-            <div class="summary-card">
-                <span>Matching Reports</span>
-                <strong>{{ total_reports }}</strong>
-            </div>
-
-            <div class="summary-card">
-                <span>Current Page</span>
-                <strong>{{ page }} / {{ total_pages }}</strong>
+                <h1>BugFlow Reports</h1>
+                <p class="subtitle">Issue management and tracking workspace</p>
             </div>
         </div>
 
-        <form class="toolbar" action="/reports" method="get">
+        <a class="nav-link" href="/">← Back to Dashboard</a>
+    </header>
+
+    <!-- SUMMARY -->
+    {% set counts = namespace(open=0, progress=0, resolved=0) %}
+
+    {% for bug in bugs %}
+        {% if bug[5] == 'Open' %}
+            {% set counts.open = counts.open + 1 %}
+        {% elif bug[5] == 'In Progress' %}
+            {% set counts.progress = counts.progress + 1 %}
+        {% elif bug[5] == 'Resolved' %}
+            {% set counts.resolved = counts.resolved + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <section class="summary">
+
+        <div class="summary-card summary-total">
+            <span class="summary-label">Total Matching Reports</span>
+            <strong class="summary-number">{{ total_reports }}</strong>
+        </div>
+
+        <div class="summary-card summary-open">
+            <span class="summary-label">Open on This Page</span>
+            <strong class="summary-number">{{ counts.open }}</strong>
+        </div>
+
+        <div class="summary-card summary-progress">
+            <span class="summary-label">In Progress on This Page</span>
+            <strong class="summary-number">{{ counts.progress }}</strong>
+        </div>
+
+        <div class="summary-card summary-resolved">
+            <span class="summary-label">Resolved on This Page</span>
+            <strong class="summary-number">{{ counts.resolved }}</strong>
+        </div>
+
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+    <section class="filter-card">
+
+        <h3 class="filter-heading">🔎 Search and Filter Issues</h3>
+
+        <form class="filter-form" action="{{ url_for('reports') }}" method="get">
 
             <input
                 type="text"
                 name="search"
-                placeholder="Search bug reports..."
+                placeholder="Search title, project or keyword..."
                 value="{{ search }}"
             >
 
@@ -2758,7 +2991,7 @@ def reports():
 
             <select name="severity">
                 <option value="">All Severities</option>
-                {% for item in ['Critical', 'High', 'Medium', 'Low'] %}
+                {% for item in ['Critical', 'Blocker', 'Major', 'Minor', 'Trivial', 'High', 'Medium', 'Low'] %}
                 <option value="{{ item }}"
                     {% if severity_filter == item %}selected{% endif %}>
                     {{ item }}
@@ -2783,346 +3016,436 @@ def reports():
                 value="{{ affected_module_filter }}"
             >
 
-            <button type="submit">Apply Filters</button>
-            <a class="clear-link" href="/reports">Clear Filters</a>
+            <button class="btn" type="submit">Apply Filters</button>
+
+            <a class="btn btn-secondary"
+               href="{{ url_for('reports') }}">Clear</a>
 
         </form>
+    </section>
 
-        <div class="table-card">
-            <div class="table-scroll">
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Bug ID</th>
-                            <th>Title / Description</th>
-                            <th>Project</th>
-                            <th>Issue Type</th>
-                            <th>Severity</th>
-                            <th>Priority</th>
-                            <th>Affected Module</th>
-                            <th>Business Impact</th>
-                            <th>Status</th>
-                            <th>Assigned To</th>
-
-                            {% if can_assign %}
-                            <th>Assign Developer</th>
-                            {% endif %}
-
-                            <th>Update Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                    {% for bug in bugs %}
-                        <tr>
-                            <td>
-                                <span class="bug-id">BUG-{{ bug[0] }}</span>
-                            </td>
-
-                            <td>
-                                <div class="bug-title"
-                                     onclick="toggleBugDetails({{ bug[0] }})">
-                                    {{ bug[2] }}
-                                    <span class="toggle-icon" id="icon-{{ bug[0] }}">＋</span>
-                                </div>
-
-                                <div class="bug-details" id="details-{{ bug[0] }}">
-
-                                    <div class="description">
-                                        <strong>Description:</strong>
-                                        {{ bug[3] or 'No description available' }}
-                                    </div>
-
-                                    <div class="bug-time">
-                                        <strong>Created:</strong>
-                                        {{ bug[6].strftime('%d %b %Y, %I:%M %p') if bug[6] else 'Not available' }}
-                                    </div>
-
-                                    <!-- ACTIVITY HISTORY -->
-                                    <hr>
-
-                                    <div class="comments-heading">
-                                        <h4>📋 Activity History</h4>
-                                        <span class="comment-count">
-                                            {{ activity_by_bug.get(bug[0], [])|length }} Activities
-                                        </span>
-                                    </div>
-
-                                    {% for activity in activity_by_bug.get(bug[0], []) %}
-                                        <div class="comment-card">
-
-                                            <div class="comment-header">
-                                                <span class="comment-author">
-                                                    👤 {{ activity.author }}
-                                                </span>
-
-                                                <span class="comment-date">
-                                                    {{ activity.created_at.strftime('%d %b %Y · %I:%M %p') if activity.created_at else '' }}
-                                                </span>
-                                            </div>
-
-                                            <p class="comment-text">
-                                                <strong>{{ activity.old_status }}</strong>
-                                                →
-                                                <strong>{{ activity.new_status }}</strong>
-                                            </p>
-
-                                            <p class="comment-text">
-                                                {{ activity.message }}
-                                            </p>
-
-                                        </div>
-                                    {% else %}
-                                        <div class="no-comments">
-                                            No activity recorded yet.
-                                        </div>
-                                    {% endfor %}
-
-                                    <!-- COMMENTS -->
-                                    <div class="comments-heading">
-                                        <h4>💬 Discussion</h4>
-                                        <span class="comment-count">
-                                            {{ comments_by_bug.get(bug[0], [])|length }} Comments
-                                        </span>
-                                    </div>
-
-                                    <div class="comments-list">
-                                        {% for comment in comments_by_bug.get(bug[0], []) %}
-                                            <div class="comment-card">
-                                                <div class="comment-header">
-                                                    <span class="comment-author">
-                                                        👤 {{ comment.author }}
-                                                    </span>
-                                                    <span class="comment-date">
-                                                        {{ comment.created_at.strftime('%d %b %Y · %I:%M %p') if comment.created_at else '' }}
-                                                    </span>
-                                                </div>
-                                                <p class="comment-text">{{ comment.text }}</p>
-                                            </div>
-                                        {% else %}
-                                            <div class="no-comments">
-                                                💬 No discussion yet. Be the first to comment!
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-
-                                    <form
-                                        class="comment-form"
-                                        action="{{ url_for('add_comment', bug_id=bug[0]) }}"
-                                        method="POST">
-
-                                        <textarea
-                                            name="comment_text"
-                                            placeholder="Share an update or discuss this issue..."
-                                            required
-                                            maxlength="5000"></textarea>
-
-                                        <button type="submit">➤ Post Comment</button>
-                                    </form>
-
-                                   
-<!-- ATTACHMENTS -->
-<div class="attachment-section">
-    <h4>📎 Attachments</h4>
-
-    {% for attachment in attachments_by_bug.get(bug[0], []) %}
-        <div class="attachment-item">
-
-            📄 {{ attachment.filename }}
-
-            <a href="{{ url_for('view_attachment', attachment_id=attachment.id) }}"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="view-attachment-btn">
-                👁️ View File
-            </a>
-
-            <small>
-                {{ attachment.uploaded_at.strftime('%d %b %Y, %I:%M %p') if attachment.uploaded_at else '' }}
-            </small>
-
-        </div>
-    {% else %}
-        <p class="no-comments">No attachments uploaded yet.</p>
-    {% endfor %}
-
-    <form
-        class="attachment-form"
-        action="{{ url_for('upload_attachment', bug_id=bug[0]) }}"
-        method="POST"
-        enctype="multipart/form-data">
-
-        <input
-            type="file"
-            name="attachment"
-            accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.csv,.xlsx"
-            required>
-
-        <button type="submit">📤 Upload Attachment</button>
-    </form>
-</div>
-
-
-                                </div>
-                            </td>
-
-                            <td>
-                                <span class="project">
-                                    {{ bug[1] or "Not specified" }}
-                                </span>
-                            </td>
-
-                            <td>{{ bug[9] or "Not specified" }}</td>
-
-                            <td>
-                                {% set sev = (bug[4] or "Unknown")|lower %}
-                                <span class="badge
-                                    {% if sev == 'critical' %}critical
-                                    {% elif sev == 'high' %}high
-                                    {% elif sev == 'medium' %}medium
-                                    {% elif sev == 'low' %}low
-                                    {% else %}unknown{% endif %}">
-                                    {{ bug[4] or "Unknown" }}
-                                </span>
-                            </td>
-
-                            <td>{{ bug[10] or "Not specified" }}</td>
-                            <td>{{ bug[11] or "Not specified" }}</td>
-                            <td>{{ bug[12] or "Not specified" }}</td>
-
-                            <td>
-                                {% set stat = (bug[5] or "Unknown")|lower|replace(" ", "-") %}
-                                <span class="badge
-                                    {% if stat == 'open' %}open
-                                    {% elif stat == 'in-progress' %}in-progress
-                                    {% elif stat == 'resolved' %}resolved
-                                    {% elif stat == 'closed' %}closed
-                                    {% else %}unknown{% endif %}">
-                                    {{ bug[5] or "Unknown" }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="assignee">
-                                    {{ bug[8] or "Not assigned" }}
-                                </span>
-                            </td>
-
-                            {% if can_assign %}
-                            <td>
-                                <form class="table-form"
-                                      action="{{ url_for('assign_bug', bug_id=bug[0]) }}"
-                                      method="post">
-
-                                    <select name="assigned_to_user_id" required>
-                                        <option value="">Choose developer</option>
-                                        {% for developer in developers %}
-                                        <option value="{{ developer[0] }}"
-                                            {% if bug[7] == developer[0] %}selected{% endif %}>
-                                            {{ developer[1] }}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-
-                                    <button type="submit">Assign</button>
-                                </form>
-                            </td>
-                            {% endif %}
-
-                            <td>
-                                <form class="table-form"
-                                      action="{{ url_for('update_status', bug_id=bug[0]) }}"
-                                      method="post">
-
-                                    <select name="status">
-                                        <option value="Open"
-                                            {% if bug[5] == "Open" %}selected{% endif %}>
-                                            Open
-                                        </option>
-
-                                        <option value="In Progress"
-                                            {% if bug[5] == "In Progress" %}selected{% endif %}>
-                                            In Progress
-                                        </option>
-
-                                        <option value="Resolved"
-                                            {% if bug[5] == "Resolved" %}selected{% endif %}>
-                                            Resolved
-                                        </option>
-
-                                        <option value="Closed"
-                                            {% if bug[5] == "Closed" %}selected{% endif %}>
-                                            Closed
-                                        </option>
-                                    </select>
-
-                                    <button type="submit">Update</button>
-                                </form>
-                            </td>
-                        </tr>
-
-                    {% else %}
-                        <tr>
-                            <td colspan="{{ 12 if can_assign else 11 }}" class="empty">
-                                No matching bug reports found.
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-
-            </div>
-
-            <div class="pagination">
-                <span>
-                    Showing page {{ page }} of {{ total_pages }}
-                </span>
-
-                <div class="pagination-links">
-                    {% if page > 1 %}
-                    <a class="page-button"
-                       href="{{ url_for('reports', search=search, issue_type=issue_type_filter, severity=severity_filter, priority=priority_filter, affected_module=affected_module_filter, page=page-1) }}">
-                        ← Previous
-                    </a>
-                    {% endif %}
-
-                    {% if page < total_pages %}
-                    <a class="page-button"
-                       href="{{ url_for('reports', search=search, issue_type=issue_type_filter, severity=severity_filter, priority=priority_filter, affected_module=affected_module_filter, page=page+1) }}">
-                        Next →
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            {% if session.get('user_role', '')|lower in ['admin', 'project manager'] %}
-                <a href="{{ url_for('export_csv') }}">Download CSV</a>
-            {% endif %}
-            <a class="nav-link" href="/">⌂ Home</a>
-        </div>
-
+    <!-- ISSUE LIST -->
+    <div class="section-heading">
+        <h2>Issue List</h2>
+        <span class="result-count">
+            {{ total_reports }} matching reports · Page {{ page }} of {{ total_pages }}
+        </span>
     </div>
 
-    <script>
-        function toggleBugDetails(bugId) {
-            const details = document.getElementById("details-" + bugId);
-            const icon = document.getElementById("icon-" + bugId);
+    {% for bug in bugs %}
 
-            details.classList.toggle("show");
+        {% set sev = (bug[4] or 'Unknown')|lower %}
+        {% set stat = (bug[5] or 'Unknown')|lower|replace(' ', '-') %}
 
-            if (details.classList.contains("show")) {
-                icon.textContent = "−";
-            } else {
-                icon.textContent = "＋";
-            }
+        <article class="issue-card">
+
+            <!-- MAIN ISSUE INFORMATION -->
+            <div class="issue-main">
+
+                <div class="issue-top">
+
+                    <div class="issue-title-area">
+
+                        <span class="issue-id">BUG-{{ bug[0] }}</span>
+
+                        <button
+                            type="button"
+                            class="issue-title"
+                            onclick="toggleBugDetails({{ bug[0] }})">
+
+                            {{ bug[2] }}
+
+                            <span id="icon-{{ bug[0] }}">＋</span>
+                        </button>
+
+                        <div class="issue-project">
+                            📁 {{ bug[1] or 'Project not specified' }}
+                        </div>
+
+                    </div>
+
+                    <div class="issue-badges">
+
+                        <span class="badge
+                            {% if sev in ['critical', 'blocker'] %}critical
+                            {% elif sev in ['high', 'major'] %}high
+                            {% elif sev in ['medium', 'minor'] %}medium
+                            {% elif sev in ['low', 'trivial'] %}low
+                            {% else %}unknown{% endif %}">
+
+                            {{ bug[4] or 'Unknown' }} Severity
+                        </span>
+
+                        <span class="badge
+                            {% if stat == 'open' %}open
+                            {% elif stat == 'in-progress' %}in-progress
+                            {% elif stat == 'resolved' %}resolved
+                            {% elif stat == 'closed' %}closed
+                            {% else %}unknown{% endif %}">
+
+                            {{ bug[5] or 'Unknown' }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- ISSUE METADATA -->
+                <div class="issue-meta">
+
+                    <div>
+                        <span class="meta-label">Issue Type</span>
+                        <span class="meta-value">{{ bug[9] or 'Not specified' }}</span>
+                    </div>
+
+                    <div>
+                        <span class="meta-label">Priority</span>
+                        <span class="meta-value">{{ bug[10] or 'Not specified' }}</span>
+                    </div>
+
+                    <div>
+                        <span class="meta-label">Affected Module</span>
+                        <span class="meta-value">{{ bug[11] or 'Not specified' }}</span>
+                    </div>
+
+                    <div>
+                        <span class="meta-label">Business Impact</span>
+                        <span class="meta-value">{{ bug[12] or 'Not specified' }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ASSIGNMENT AND STATUS ACTIONS -->
+            <div class="issue-actions">
+
+                <div class="assigned-label">
+                    Assigned to:
+                    <strong>{{ bug[8] or 'Not assigned' }}</strong>
+                </div>
+
+                <div class="action-forms">
+
+                    {% if can_assign %}
+                    <form class="action-form"
+                          action="{{ url_for('assign_bug', bug_id=bug[0]) }}"
+                          method="post">
+
+                        <select name="assigned_to_user_id" required>
+                            <option value="">Choose Developer</option>
+
+                            {% for developer in developers %}
+                            <option value="{{ developer[0] }}"
+                                {% if bug[7] == developer[0] %}selected{% endif %}>
+                                {{ developer[1] }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <button class="btn" type="submit">Assign</button>
+                    </form>
+                    {% endif %}
+
+                    <form class="action-form"
+                          action="{{ url_for('update_status', bug_id=bug[0]) }}"
+                          method="post">
+
+                        <select name="status" required>
+
+                            <option value="Open"
+                                {% if bug[5] == 'Open' %}selected{% endif %}>
+                                Open
+                            </option>
+
+                            <option value="In Progress"
+                                {% if bug[5] == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Resolved"
+                                {% if bug[5] == 'Resolved' %}selected{% endif %}>
+                                Resolved
+                            </option>
+
+                        </select>
+
+                        <button class="btn" type="submit">Update Status</button>
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- EXPANDABLE DETAILS -->
+            <div class="bug-details" id="details-{{ bug[0] }}">
+
+                <div class="details-grid">
+
+                    <!-- DESCRIPTION -->
+                    <section class="detail-panel">
+
+                        <h3 class="details-heading">📝 Issue Description</h3>
+
+                        <div class="description-text">
+                            {{ bug[3] or 'No description available.' }}
+                        </div>
+
+                        <div class="created-date">
+                            Created:
+                            {{ bug[6].strftime('%d %b %Y, %I:%M %p') if bug[6] else 'Not available' }}
+                        </div>
+
+                    </section>
+
+                    <!-- ACTIVITY HISTORY -->
+                    <section class="detail-panel">
+
+                        <h3 class="details-heading">
+                            📋 Activity History
+                            <span class="count-label">
+                                {{ activity_by_bug.get(bug[0], [])|length }} Activities
+                            </span>
+                        </h3>
+
+                        {% for activity in activity_by_bug.get(bug[0], []) %}
+
+                            <div class="activity-item">
+
+                                <div class="activity-header">
+                                    <span class="activity-author">
+                                        {{ activity.author }}
+                                    </span>
+
+                                    <span class="activity-date">
+                                        {{ activity.created_at.strftime('%d %b %Y, %I:%M %p') if activity.created_at else '' }}
+                                    </span>
+                                </div>
+
+                                <p class="activity-message">
+                                    {{ activity.old_status }}
+                                    → {{ activity.new_status }}
+                                </p>
+
+                                {% if activity.message %}
+                                <p class="activity-message">
+                                    {{ activity.message }}
+                                </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty-message">
+                                No activity recorded yet.
+                            </div>
+
+                        {% endfor %}
+
+                    </section>
+
+                    <!-- COMMENTS -->
+                    <section class="detail-panel">
+
+                        <h3 class="details-heading">
+                            💬 Discussion
+                            <span class="count-label">
+                                {{ comments_by_bug.get(bug[0], [])|length }} Comments
+                            </span>
+                        </h3>
+
+                        {% for comment in comments_by_bug.get(bug[0], []) %}
+
+                            <div class="comment-item">
+
+                                <div class="comment-header">
+                                    <span class="comment-author">
+                                        {{ comment.author }}
+                                    </span>
+
+                                    <span class="comment-date">
+                                        {{ comment.created_at.strftime('%d %b %Y, %I:%M %p') if comment.created_at else '' }}
+                                    </span>
+                                </div>
+
+                                <p class="comment-text">{{ comment.text }}</p>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty-message">
+                                No comments yet. Start the discussion!
+                            </div>
+
+                        {% endfor %}
+
+                        <form class="comment-form"
+                              action="{{ url_for('add_comment', bug_id=bug[0]) }}"
+                              method="POST">
+
+                            <textarea
+                                name="comment_text"
+                                placeholder="Write a comment or issue update..."
+                                maxlength="5000"
+                                required></textarea>
+
+                            <button class="btn" type="submit">
+                                Post Comment
+                            </button>
+
+                        </form>
+
+                    </section>
+
+                    <!-- ATTACHMENTS -->
+                    <section class="detail-panel">
+
+                        <h3 class="details-heading">
+                            📎 Attachments
+                            <span class="count-label">
+                                {{ attachments_by_bug.get(bug[0], [])|length }} Files
+                            </span>
+                        </h3>
+
+                        {% for attachment in attachments_by_bug.get(bug[0], []) %}
+
+                            <div class="attachment-item">
+
+                                📄 {{ attachment.filename }}
+
+                                <a
+                                    class="view-link"
+                                    href="{{ url_for('view_attachment', attachment_id=attachment.id) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer">
+
+                                    View File
+                                </a>
+
+                                <span class="attachment-date">
+                                    Uploaded:
+                                    {{ attachment.uploaded_at.strftime('%d %b %Y, %I:%M %p') if attachment.uploaded_at else '' }}
+                                </span>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty-message">
+                                No attachments uploaded yet.
+                            </div>
+
+                        {% endfor %}
+
+                        {% if can_assign %}
+
+                        <form
+                            class="attachment-form"
+                            action="{{ url_for('upload_attachment', bug_id=bug[0]) }}"
+                            method="POST"
+                            enctype="multipart/form-data">
+
+                            <input
+                                type="file"
+                                name="attachment"
+                                accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.csv,.xlsx"
+                                required>
+
+                            <button class="btn" type="submit">
+                                Upload Attachment
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </section>
+
+                </div>
+            </div>
+
+        </article>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>No Bug Reports Found</h3>
+            <p>Try changing your search or filter options.</p>
+            <a class="btn" href="{{ url_for('reports') }}">View All Reports</a>
+        </div>
+
+    {% endfor %}
+
+    <!-- PAGINATION -->
+    {% if total_reports > 0 %}
+
+    <div class="pagination">
+
+        <span class="pagination-info">
+            Showing page {{ page }} of {{ total_pages }}
+        </span>
+
+        <div class="page-links">
+
+            {% if page > 1 %}
+            <a class="page-button"
+               href="{{ url_for('reports', search=search, issue_type=issue_type_filter, severity=severity_filter, priority=priority_filter, affected_module=affected_module_filter, page=page-1) }}">
+                ← Previous
+            </a>
+            {% endif %}
+
+            {% if page < total_pages %}
+            <a class="page-button"
+               href="{{ url_for('reports', search=search, issue_type=issue_type_filter, severity=severity_filter, priority=priority_filter, affected_module=affected_module_filter, page=page+1) }}">
+                Next →
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% endif %}
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        {% if session.get('user_role', '')|lower in ['admin', 'project manager'] %}
+            <a class="nav-link" href="{{ url_for('export_csv') }}">
+                📥 Download CSV
+            </a>
+        {% endif %}
+
+        <a class="nav-link" href="/">⌂ Home</a>
+
+    </footer>
+
+</div>
+
+<script>
+    function toggleBugDetails(bugId) {
+
+        const details = document.getElementById("details-" + bugId);
+        const icon = document.getElementById("icon-" + bugId);
+
+        if (!details || !icon) {
+            return;
         }
-    </script>
 
-    </body>
-    </html>
+        details.classList.toggle("show");
+
+        if (details.classList.contains("show")) {
+            icon.textContent = "−";
+        } else {
+            icon.textContent = "＋";
+        }
+    }
+</script>
+
+</body>
+</html>
+
     """,
         bugs=rows,
         search=search,
@@ -3333,6 +3656,154 @@ def export_csv():
         conn.close()
 
 
+@app.route("/analytics")
+@login_required
+def analytics():
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        # 1. Total and status-wise issue counts
+        cursor.execute("""
+            SELECT
+                COUNT(*),
+                COUNT(*) FILTER (WHERE LOWER(status) = 'open'),
+                COUNT(*) FILTER (WHERE LOWER(status) = 'in progress'),
+                COUNT(*) FILTER (
+                    WHERE LOWER(status) IN ('resolved', 'closed')
+                )
+            FROM public.bug_reports;
+        """)
+
+        totals = cursor.fetchone() or (0, 0, 0, 0)
+
+        # 2. Average issue resolution time
+        cursor.execute("""
+            SELECT AVG(
+                EXTRACT(EPOCH FROM
+                    (r.resolved_at - r.created_at)
+                ) / 3600.0
+            )
+            FROM (
+                SELECT
+                    br.id,
+                    br.created_at,
+                    MIN(ia.created_at) FILTER (
+                        WHERE LOWER(ia.new_status)
+                        IN ('resolved', 'closed')
+                    ) AS resolved_at
+                FROM public.bug_reports br
+                LEFT JOIN public.issue_activity ia
+                    ON ia.bug_id = br.id
+                GROUP BY br.id, br.created_at
+            ) AS r
+            WHERE r.resolved_at IS NOT NULL
+              AND r.resolved_at >= r.created_at;
+        """)
+
+        avg_resolution_hours = cursor.fetchone()[0]
+
+        if avg_resolution_hours is not None:
+            avg_resolution_hours = float(avg_resolution_hours)
+
+        # 3. Severity-wise analysis
+        cursor.execute("""
+            SELECT
+                COALESCE(
+                    NULLIF(TRIM(severity), ''),
+                    'Unspecified'
+                ),
+                COUNT(*)
+            FROM public.bug_reports
+            GROUP BY 1
+            ORDER BY COUNT(*) DESC;
+        """)
+
+        severity_data = cursor.fetchall()
+
+        # 4. Module-wise defect analysis
+        cursor.execute("""
+            SELECT
+                COALESCE(
+                    NULLIF(TRIM(affected_module), ''),
+                    'Unspecified'
+                ),
+                COUNT(*)
+            FROM public.bug_reports
+            GROUP BY 1
+            ORDER BY COUNT(*) DESC;
+        """)
+
+        module_data = cursor.fetchall()
+
+        # 5. Five-month cumulative defect trend
+        cursor.execute("""
+            WITH months AS (
+                SELECT generate_series(
+                    date_trunc('month', CURRENT_DATE)
+                        - INTERVAL '4 months',
+                    date_trunc('month', CURRENT_DATE),
+                    INTERVAL '1 month'
+                ) AS month_start
+            ),
+            resolution_events AS (
+                SELECT
+                    bug_id,
+                    MIN(created_at) FILTER (
+                        WHERE LOWER(new_status)
+                        IN ('resolved', 'closed')
+                    ) AS resolved_at
+                FROM public.issue_activity
+                GROUP BY bug_id
+            )
+            SELECT
+                TO_CHAR(m.month_start, 'Mon YYYY'),
+                COUNT(br.id) FILTER (
+                    WHERE br.created_at <
+                        m.month_start + INTERVAL '1 month'
+                ),
+                COUNT(br.id) FILTER (
+                    WHERE br.created_at <
+                        m.month_start + INTERVAL '1 month'
+                    AND re.resolved_at <
+                        m.month_start + INTERVAL '1 month'
+                )
+            FROM months m
+            LEFT JOIN public.bug_reports br
+                ON br.created_at <
+                    m.month_start + INTERVAL '1 month'
+            LEFT JOIN resolution_events re
+                ON re.bug_id = br.id
+            GROUP BY m.month_start
+            ORDER BY m.month_start;
+        """)
+
+        trend_data = cursor.fetchall()
+
+        # 6. Resolution rate
+        total_issues = totals[0] or 0
+        completed_issues = totals[3] or 0
+
+        resolution_rate = (
+            round((completed_issues / total_issues) * 100, 1)
+            if total_issues else 0
+        )
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "analytics.html",
+        totals=totals,
+        avg_resolution_hours=avg_resolution_hours,
+        severity_data=severity_data,
+        module_data=module_data,
+        trend_data=trend_data,
+        resolution_rate=resolution_rate
+    )
+
 
 @app.route("/dashboard")
 @login_required
@@ -3353,7 +3824,7 @@ def dashboard():
         """)
         totals = cursor.fetchone()
 
-# Bug counts grouped by severity
+
         cursor.execute("""
             SELECT severity, COUNT(*)
             FROM public.bug_reports
@@ -3399,6 +3870,131 @@ def dashboard():
             """)
 
         recent_bugs = cursor.fetchall()
+
+        # ---------------------------------------
+        # DAY 4: PROJECT QUALITY METRICS
+        # ---------------------------------------
+
+        # 1. Average resolution time in hours
+        cursor.execute("""
+            SELECT
+                COALESCE(
+                    ROUND(
+                        AVG(
+                            EXTRACT(EPOCH FROM
+                                (resolved.first_resolved - br.created_at)
+                            ) / 3600
+                        )::numeric,
+                        2
+                    ),
+                    0
+                )
+            FROM public.bug_reports br
+            JOIN (
+                SELECT
+                    bug_id,
+                    MIN(created_at) AS first_resolved
+                FROM public.issue_activity
+                WHERE LOWER(new_status) IN ('resolved', 'closed')
+                GROUP BY bug_id
+            ) resolved ON resolved.bug_id = br.id;
+        """)
+        avg_resolution_hours = cursor.fetchone()[0]
+
+        # 2. Resolution rate
+        cursor.execute("""
+            SELECT
+                CASE
+                    WHEN COUNT(*) = 0 THEN 0
+                    ELSE ROUND(
+                        COUNT(*) FILTER (
+                            WHERE LOWER(status) IN ('resolved', 'closed')
+                        ) * 100.0 / COUNT(*),
+                        2
+                    )
+                END
+            FROM public.bug_reports;
+        """)
+        resolution_rate = cursor.fetchone()[0]
+
+        # 3. Backlog health
+        cursor.execute("""
+            SELECT
+                COUNT(*) FILTER (
+                    WHERE LOWER(status) IN ('open', 'in progress')
+                )
+            FROM public.bug_reports;
+        """)
+        backlog_count = cursor.fetchone()[0]
+
+        total_issues = totals[0] or 0
+        backlog_health = (
+            round((backlog_count / total_issues) * 100, 2)
+            if total_issues > 0 else 0
+        )
+
+        # 4. Top modules by defects
+        cursor.execute("""
+            SELECT
+                COALESCE(NULLIF(TRIM(affected_module), ''), 'Unspecified'),
+                COUNT(*)
+            FROM public.bug_reports
+            GROUP BY COALESCE(
+                NULLIF(TRIM(affected_module), ''),
+                'Unspecified'
+            )
+            ORDER BY COUNT(*) DESC
+            LIMIT 5;
+        """)
+        module_data = cursor.fetchall()
+
+        # 5. Monthly defect trend - last six months
+        cursor.execute("""
+            SELECT
+                TO_CHAR(months.month_start, 'Mon YYYY') AS month_label,
+
+                (
+                    SELECT COUNT(*)
+                    FROM public.bug_reports br
+                    WHERE br.created_at >= months.month_start
+                      AND br.created_at < months.month_start
+                          + INTERVAL '1 month'
+                ) AS total_issues,
+
+                (
+                    SELECT COUNT(DISTINCT ia.bug_id)
+                    FROM public.issue_activity ia
+                    WHERE LOWER(ia.new_status) IN ('resolved', 'closed')
+                      AND ia.created_at >= months.month_start
+                      AND ia.created_at < months.month_start
+                          + INTERVAL '1 month'
+                ) AS resolved_issues
+
+            FROM generate_series(
+                DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '5 months',
+                DATE_TRUNC('month', CURRENT_DATE),
+                INTERVAL '1 month'
+            ) AS months(month_start)
+
+            ORDER BY months.month_start;
+        """)
+        trend_data = cursor.fetchall()
+
+        # 6. Recent project activity
+        cursor.execute("""
+            SELECT
+                ia.bug_id,
+                COALESCE(ia.activity_message, 'Issue updated'),
+                COALESCE(u.name, 'System'),
+                ia.created_at,
+                ia.activity_type
+            FROM public.issue_activity ia
+            LEFT JOIN public.users u
+                ON ia.user_id = u.user_id
+            ORDER BY ia.created_at DESC
+            LIMIT 8;
+        """)
+        recent_activity = cursor.fetchall()
 
     finally:
         cursor.close()
@@ -3452,17 +4048,34 @@ def dashboard():
         }
 
         /* LEFT VERTICAL SIDEBAR */
-        .sidebar {
-            flex: 0 0 235px;
-            padding: 26px 16px;
-            color: white;
-            background: linear-gradient(
-                180deg,
-                var(--navy),
-                var(--navy-dark)
-            );
-            box-shadow: 4px 0 20px rgba(16, 35, 65, 0.08);
-        }
+        /* LEFT VERTICAL SIDEBAR - FIXED */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 235px;
+    height: 100vh;
+    flex: 0 0 235px;
+
+    padding: 26px 16px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    color: white;
+
+    background: linear-gradient(
+        180deg,
+        var(--navy),
+        var(--navy-dark)
+    );
+
+    box-shadow: 4px 0 20px rgba(16, 35, 65, 0.08);
+
+    z-index: 1000;
+}
 
         .brand {
             display: flex;
@@ -3690,12 +4303,14 @@ def dashboard():
         }
 
         /* MAIN CONTENT */
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 30px;
-        }
+  
+.main-content {
+    flex: 1;
+    min-width: 0;
 
+    margin-left: 235px;
+    padding: 30px;
+}
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -3905,6 +4520,11 @@ def dashboard():
             height: 300px;
         }
 
+/* DAY 4 - QUALITY METRICS */
+
+/* DAY 4 - PROJECT QUALITY METRICS */
+
+
         /* SEVERITY TABLE */
         .table-wrap {
             width: 100%;
@@ -4068,24 +4688,7 @@ def dashboard():
         }
 
         /* RESPONSIVE DESIGN */
-        @media (max-width: 1150px) {
-            .sidebar {
-                flex-basis: 205px;
-            }
-
-            .main-content {
-                padding: 24px 20px;
-            }
-
-            .cards {
-                gap: 11px;
-            }
-
-            .card {
-                padding: 16px;
-            }
-        }
-
+        @media (max-width: 1150px)
         @media (max-width: 850px) {
             .cards {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4098,11 +4701,27 @@ def dashboard():
             }
 
             .sidebar {
-                min-height: auto;
-                width: 100%;
-                flex-basis: auto;
-                padding: 17px;
-            }
+    position: relative;
+
+    top: auto;
+    left: auto;
+    bottom: auto;
+
+    width: 100%;
+    height: auto;
+    min-height: auto;
+
+    flex-basis: auto;
+
+    overflow: visible;
+
+    padding: 17px;
+}
+
+.main-content {
+    margin-left: 0;
+    padding: 20px 13px;
+}
 
             .brand {
                 margin-bottom: 16px;
@@ -4117,9 +4736,7 @@ def dashboard():
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .main-content {
-                padding: 20px 13px;
-            }
+            
 
             .cards {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4163,6 +4780,8 @@ def dashboard():
             }
         }
     </style>
+
+
 </head>
 
 <body>
@@ -4192,6 +4811,10 @@ def dashboard():
             <a href="{{ url_for('sprints') }}">
     <i class="fas fa-calendar-alt"></i>
     <span>🏃Sprints</span>
+    <a href="{{ url_for('analytics') }}" class="nav-link">
+    <span>📊</span>
+    <span>Project Analytics</span>
+</a>
 </a>
             {% set role = session.get('user_role', '').strip().lower() %}
             {% if role in ['admin', 'project manager'] %}
@@ -4297,6 +4920,94 @@ def dashboard():
                     <canvas id="statusChart"></canvas>
                 </div>
             </section>
+
+<!-- DAY 4: DEFECT TREND AND MODULE ANALYSIS -->
+<section>
+    <h2 class="section-heading">Defect Trend Analysis</h2>
+    <p class="section-subtitle">
+        Monitor newly reported and resolved issues over the last six months
+    </p>
+
+    <div class="day4-chart-grid">
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Monthly Defect Trend</h2>
+                    <p class="panel-description">
+                        New issues compared with resolved issues
+                    </p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Top Defect Modules</h2>
+                    <p class="panel-description">
+                        Modules with the highest number of reported defects
+                    </p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="moduleChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- DAY 4: RECENT PROJECT ACTIVITY -->
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Recent Project Activity</h2>
+            <p class="panel-description">
+                Latest updates recorded in the issue workflow
+            </p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="activity-table">
+            <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Activity</th>
+                    <th>Performed By</th>
+                    <th>Activity Type</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for activity in recent_activity %}
+                <tr>
+                    <td>#{{ activity[0] }}</td>
+                    <td class="activity-message">{{ activity[1] }}</td>
+                    <td>{{ activity[2] }}</td>
+                    <td>{{ activity[4] or 'Update' }}</td>
+                    <td>
+                        {{ activity[3].strftime('%d-%m-%Y %H:%M') if activity[3] else '—' }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No recent project activity available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
             <section class="panel">
                 <div class="panel-header">
@@ -4440,6 +5151,8 @@ def dashboard():
     </main>
 </div>
 
+
+
 <script>
     // Severity distribution chart
     const severityLabels = {{ severity_counts | map(attribute=0) | list | tojson }};
@@ -4533,6 +5246,98 @@ def dashboard():
         }
     });
 
+    // DAY 4: MONTHLY DEFECT TREND CHART
+
+    const trendLabels = {{ trend_data | map(attribute=0) | list | tojson }};
+    const newIssueValues = {{ trend_data | map(attribute=1) | list | tojson }};
+    const resolvedIssueValues = {{ trend_data | map(attribute=2) | list | tojson }};
+
+    new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+            labels: trendLabels,
+            datasets: [
+                {
+                    label: "New Issues",
+                    data: newIssueValues,
+                    borderColor: "#3678f5",
+                    backgroundColor: "rgba(54,120,245,0.12)",
+                    fill: true,
+                    tension: 0.35
+                },
+                {
+                    label: "Resolved Issues",
+                    data: resolvedIssueValues,
+                    borderColor: "#159b72",
+                    backgroundColor: "rgba(21,155,114,0.10)",
+                    fill: true,
+                    tension: 0.35
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+
+    // DAY 4: TOP DEFECT MODULES CHART
+
+    const moduleLabels = {{ module_data | map(attribute=0) | list | tojson }};
+    const moduleValues = {{ module_data | map(attribute=1) | list | tojson }};
+
+    new Chart(document.getElementById("moduleChart"), {
+        type: "bar",
+        data: {
+            labels: moduleLabels,
+            datasets: [{
+                label: "Number of Defects",
+                data: moduleValues,
+                backgroundColor: [
+                    "#3678f5",
+                    "#159b72",
+                    "#e5a12b",
+                    "#8063df",
+                    "#e45261"
+                ],
+                borderRadius: 7,
+                maxBarThickness: 55
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
     // Search and filter recent issue rows
     function filterIssues() {
         const searchText = document
@@ -4579,11 +5384,19 @@ def dashboard():
 </body>
 </html>
 """,
-        totals=totals,
-        severity_counts=severity_counts,
-        recent_bugs=recent_bugs
-    )
-
+       
+    totals=totals,
+    severity_counts=severity_counts,
+    recent_bugs=recent_bugs,
+    avg_resolution_hours=avg_resolution_hours,
+    resolution_rate=resolution_rate,
+    backlog_count=backlog_count,
+    backlog_health=backlog_health,
+    module_data=module_data,
+    trend_data=trend_data,
+    recent_activity=recent_activity
+)
+    
 
 
 @app.route("/similar-bugs", methods=["GET", "POST"])
@@ -5430,7 +6243,6 @@ def settings():
     <p><a href="/dashboard">← Back to Dashboard</a></p>
     """)
 
-
 @app.route("/api/predict", methods=["POST"])
 @login_required
 def predict():
@@ -5445,8 +6257,234 @@ def predict():
     return jsonify({
         "description": description,
         "predicted_severity": severity
-    })
+    }), 200
 
+
+# ==========================================
+# GET ALL BUGS API
+# ==========================================
+
+@app.route("/api/bugs", methods=["GET"])
+@login_required
+def get_all_bugs():
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT id, project, title, description,
+                   severity, status, created_at
+            FROM public.bug_reports
+            ORDER BY id DESC
+        """)
+
+        rows = cur.fetchall()
+
+        bugs = []
+
+        for row in rows:
+            bugs.append({
+                "id": row[0],
+                "project": row[1],
+                "title": row[2],
+                "description": row[3],
+                "severity": row[4],
+                "status": row[5],
+                "created_at": row[6]
+            })
+
+        return jsonify({
+            "total": len(bugs),
+            "bugs": bugs
+        }), 200
+
+    finally:
+        cur.close()
+        conn.close()
+
+
+# ==========================================
+# CREATE BUG API
+# ==========================================
+
+@app.route("/api/bugs", methods=["POST"])
+@login_required
+def create_bug_api():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Valid JSON object is required"}), 400
+
+    project = str(data.get("project", "")).strip()
+    title = str(data.get("title", "")).strip()
+    description = str(data.get("description", "")).strip()
+    severity = str(data.get("severity", "")).strip().lower()
+
+    if not all([project, title, description, severity]):
+        return jsonify({
+            "error": "Project, title, description and severity are required"
+        }), 400
+
+    allowed_severities = [
+        "blocker", "critical", "major",
+        "minor", "trivial", "normal"
+    ]
+
+    if severity not in allowed_severities:
+        return jsonify({"error": "Invalid severity"}), 400
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            INSERT INTO public.bug_reports
+            (project, title, description, severity, status)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id, project, title, description, severity, status
+        """, (project, title, description, severity, "Open"))
+
+        row = cur.fetchone()
+        conn.commit()
+
+        return jsonify({
+            "message": "Bug report created successfully",
+            "bug": {
+                "id": row[0],
+                "project": row[1],
+                "title": row[2],
+                "description": row[3],
+                "severity": row[4],
+                "status": row[5]
+            }
+        }), 201
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Error creating bug report")
+        return jsonify({"error": "Unable to create bug report"}), 500
+
+    finally:
+        cur.close()
+        conn.close()
+
+
+# ==========================================
+# UPDATE BUG API
+# ==========================================
+
+@app.route("/api/bugs/<int:bug_id>", methods=["PUT"])
+@login_required
+def update_bug_api(bug_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Valid JSON object is required"}), 400
+
+    project = str(data.get("project", "")).strip()
+    title = str(data.get("title", "")).strip()
+    description = str(data.get("description", "")).strip()
+    severity = str(data.get("severity", "")).strip().lower()
+
+    if not all([project, title, description, severity]):
+        return jsonify({
+            "error": "Project, title, description and severity are required"
+        }), 400
+
+    allowed_severities = [
+        "blocker", "critical", "major",
+        "minor", "trivial", "normal"
+    ]
+
+    if severity not in allowed_severities:
+        return jsonify({"error": "Invalid severity"}), 400
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            UPDATE public.bug_reports
+            SET project = %s,
+                title = %s,
+                description = %s,
+                severity = %s
+            WHERE id = %s
+            RETURNING id, project, title, description, severity, status
+        """, (project, title, description, severity, bug_id))
+
+        row = cur.fetchone()
+
+        if row is None:
+            conn.rollback()
+            return jsonify({"error": "Bug report not found"}), 404
+
+        conn.commit()
+
+        return jsonify({
+            "message": "Bug report updated successfully",
+            "bug": {
+                "id": row[0],
+                "project": row[1],
+                "title": row[2],
+                "description": row[3],
+                "severity": row[4],
+                "status": row[5]
+            }
+        }), 200
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Error updating bug report")
+        return jsonify({"error": "Unable to update bug report"}), 500
+
+    finally:
+        cur.close()
+        conn.close()
+
+
+# ==========================================
+# DELETE BUG API
+# ==========================================
+
+@app.route("/api/bugs/<int:bug_id>", methods=["DELETE"])
+@login_required
+def delete_bug_api(bug_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            DELETE FROM public.bug_reports
+            WHERE id = %s
+            RETURNING id
+        """, (bug_id,))
+
+        deleted_bug = cur.fetchone()
+
+        if deleted_bug is None:
+            conn.rollback()
+            return jsonify({
+                "error": "Bug report not found"
+            }), 404
+
+        conn.commit()
+
+        return jsonify({
+            "message": "Bug report deleted successfully",
+            "deleted_bug_id": deleted_bug[0]
+        }), 200
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Error deleting bug report")
+        return jsonify({
+            "error": "Unable to delete bug report"
+        }), 500
+
+    finally:
+        cur.close()
+        conn.close()
 
 if __name__ == "__main__":
     app.run(debug=True)
