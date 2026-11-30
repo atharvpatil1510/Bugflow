@@ -1,0 +1,1 @@
+﻿Testing GitHub issue synchronization for BUG-1
