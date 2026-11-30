@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 from functools import wraps
 from flask import Flask, request, jsonify, render_template_string, session
 from flask import Flask, render_template, request, redirect, url_for, flash, session
@@ -4805,26 +4805,40 @@ def dashboard():
 
         <p class="menu-label">MAIN MENU</p>
 
-        <nav>
-            <a href="/dashboard">▦ &nbsp; Dashboard</a>
-            <a href="/">⌂ &nbsp; Home</a>
-            <a href="/reports">▤ &nbsp; Bug Reports</a>
-            <a href="{{ url_for('sprints') }}">
-    <i class="fas fa-calendar-alt"></i>
-    <span>🏃Sprints</span>
-    <a href="{{ url_for('analytics') }}" class="nav-link">
-    <span>📊</span>
-    <span>Project Analytics</span>
-</a>
-</a>
-            {% set role = session.get('user_role', '').strip().lower() %}
-            {% if role in ['admin', 'project manager'] %}
-                <a href="/users">♙ &nbsp; Users</a>
-            {% endif %}
+        
+<nav>
+    <a href="/dashboard">▦ &nbsp; Dashboard</a>
 
-            <a href="/settings">⚙ &nbsp; Settings</a>
-            <a href="/logout">⇥ &nbsp; Logout</a>
-        </nav>
+    <a href="/">⌂ &nbsp; Home</a>
+
+    <a href="/reports">▤ &nbsp; Bug Reports</a>
+
+    <a href="{{ url_for('sprints') }}">
+        <i class="fas fa-calendar-alt"></i>
+        <span>🏃 Sprints</span>
+    </a>
+
+    <a href="{{ url_for('analytics') }}" class="nav-link">
+        <span>📊</span>
+        <span>Project Analytics</span>
+    </a>
+
+    <a href="/github-commits">
+        <span>🔗</span>
+        <span>GitHub</span>
+    </a>
+
+    {% set role = session.get('user_role', '').strip().lower() %}
+
+    {% if role in ['admin', 'project manager'] %}
+        <a href="/users">♙ &nbsp; Users</a>
+    {% endif %}
+
+    <a href="/settings">⚙ &nbsp; Settings</a>
+
+    <a href="/logout">⇥ &nbsp; Logout</a>
+</nav>
+
     </aside>
 
     <main class="main-content">
@@ -6448,6 +6462,680 @@ def update_bug_api(bug_id):
 # DELETE BUG API
 # ==========================================
 
+@app.route("/bug/<int:bug_id>")
+@login_required
+def bug_details(bug_id):
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        role = session.get("user_role", "").strip().lower()
+        user_id = session.get("user_id")
+
+        if role == "developer":
+            cursor.execute("""
+                SELECT
+                    br.id,
+                    br.project,
+                    br.title,
+                    br.description,
+                    br.severity,
+                    br.status,
+                    br.created_at,
+                    u.name,
+                    br.issue_type,
+                    br.priority,
+                    br.affected_module,
+                    br.business_impact
+                FROM public.bug_reports AS br
+                LEFT JOIN public.users AS u
+                    ON br.assigned_to_user_id = u.user_id
+                WHERE br.id = %s
+                AND br.assigned_to_user_id = %s
+            """, (bug_id, user_id))
+
+        else:
+            cursor.execute("""
+                SELECT
+                    br.id,
+                    br.project,
+                    br.title,
+                    br.description,
+                    br.severity,
+                    br.status,
+                    br.created_at,
+                    u.name,
+                    br.issue_type,
+                    br.priority,
+                    br.affected_module,
+                    br.business_impact
+                FROM public.bug_reports AS br
+                LEFT JOIN public.users AS u
+                    ON br.assigned_to_user_id = u.user_id
+                WHERE br.id = %s
+            """, (bug_id,))
+
+        bug = cursor.fetchone()
+
+        if not bug:
+            return "Bug report not found or access denied.", 404
+
+        return render_template_string("""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>BugFlow | Bug Details</title>
+
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    margin: 0;
+                    padding: 35px;
+                    font-family: Arial, sans-serif;
+                    background: #0b1f3a;
+                    color: #172b4d;
+                }
+
+                .container {
+                    max-width: 1100px;
+                    margin: auto;
+                }
+
+                .header {
+                    background: linear-gradient(135deg, #102a50, #173e70);
+                    padding: 30px;
+                    border-radius: 16px;
+                    color: white;
+                    margin-bottom: 25px;
+                }
+
+                .header h1 {
+                    margin: 0 0 10px;
+                }
+
+                .header p {
+                    color: #dbeafe;
+                    margin: 0;
+                }
+
+                .details-card {
+                    background: white;
+                    padding: 30px;
+                    border-radius: 15px;
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+                }
+
+                .details-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 22px;
+                }
+
+                .detail-item {
+                    padding: 15px;
+                    background: #f1f5f9;
+                    border-radius: 10px;
+                }
+
+                .detail-item label {
+                    display: block;
+                    color: #64748b;
+                    font-size: 12px;
+                    margin-bottom: 8px;
+                    font-weight: bold;
+                    text-transform: uppercase;
+                }
+
+                .detail-item p {
+                    margin: 0;
+                    color: #102a50;
+                    font-size: 15px;
+                    font-weight: 600;
+                    overflow-wrap: anywhere;
+                }
+
+                .description {
+                    margin-top: 22px;
+                    padding: 20px;
+                    background: #eff6ff;
+                    border-left: 4px solid #2563eb;
+                    border-radius: 9px;
+                    line-height: 1.7;
+                }
+
+                .description h3 {
+                    color: #102a50;
+                    margin-top: 0;
+                }
+
+                .description p {
+                    white-space: pre-wrap;
+                    overflow-wrap: anywhere;
+                    color: #334155;
+                }
+
+                .back-link {
+                    display: inline-block;
+                    margin-top: 25px;
+                    padding: 11px 18px;
+                    background: #173e70;
+                    color: white;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    font-weight: bold;
+                }
+
+                .back-link:hover {
+                    background: #2563eb;
+                }
+
+                @media(max-width: 650px) {
+                    body {
+                        padding: 15px;
+                    }
+
+                    .details-grid {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .details-card {
+                        padding: 18px;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+
+        <div class="container">
+
+            <div class="header">
+                <h1>🐞 Bug #{{ bug[0] }}</h1>
+                <p>BugFlow Issue Details</p>
+            </div>
+
+            <div class="details-card">
+
+                <h2>{{ bug[2] }}</h2>
+
+                <div class="details-grid">
+
+                    <div class="detail-item">
+                        <label>Project</label>
+                        <p>{{ bug[1] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Issue Type</label>
+                        <p>{{ bug[8] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Severity</label>
+                        <p>{{ bug[4] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <p>{{ bug[5] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Priority</label>
+                        <p>{{ bug[9] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Affected Module</label>
+                        <p>{{ bug[10] or 'Not specified' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Assigned Developer</label>
+                        <p>{{ bug[7] or 'Not assigned' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Created At</label>
+                        <p>{{ bug[6] or 'Not available' }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Business Impact</label>
+                        <p>{{ bug[11] or 'Not specified' }}</p>
+                    </div>
+
+                </div>
+
+                <div class="description">
+                    <h3>Issue Description</h3>
+                    <p>{{ bug[3] or 'No description available.' }}</p>
+                </div>
+
+                <a href="/reports" class="back-link">
+                    ← Back to Bug Reports
+                </a>
+
+            </div>
+
+        </div>
+
+        </body>
+        </html>
+        """, bug=bug)
+
+    finally:
+        cursor.close()
+        connection.close()
+
+@app.route("/github-commits")
+@login_required
+def github_commits():
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT
+                commit_sha,
+                commit_message,
+                author_name,
+                bug_id,
+                commit_url,
+                created_at
+            FROM github_commits
+            ORDER BY created_at DESC
+        """)
+
+        commits = cursor.fetchall()
+
+        total_commits = len(commits)
+        linked_issues = sum(1 for commit in commits if commit[3] is not None)
+        unlinked_commits = total_commits - linked_issues
+
+        return render_template_string("""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>BugFlow | GitHub Integration</title>
+
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1f3a;
+    color: #172b4d;
+}
+
+.github-container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 35px;
+}
+
+.github-header {
+    background: linear-gradient(135deg, #102a50, #173e70);
+    padding: 35px;
+    border-radius: 18px;
+    margin-bottom: 28px;
+    border: 1px solid #315b8a;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.github-header h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    color: #ffffff;
+}
+
+.github-header p {
+    color: #dbeafe;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.github-header .github-icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #dbe5f1;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: #2563eb;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 12px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    margin: 0;
+    color: #102a50;
+}
+
+.stat-card .emoji {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.commits-panel {
+    background: #ffffff;
+    border: 1px solid #dbe5f1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.panel-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.panel-header h2 {
+    margin: 0;
+    color: #102a50;
+    font-size: 20px;
+}
+
+.commit-count {
+    background: #dbeafe;
+    color: #173e70;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    padding: 17px;
+    background: #102a50;
+    color: #ffffff;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+td {
+    padding: 18px 17px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #eff6ff;
+}
+
+.sha-link {
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+    background: #173e70;
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+.sha-link:hover {
+    background: #2563eb;
+}
+
+.bug-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #173e70;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.unlinked-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.author {
+    color: #173e70;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #64748b;
+}
+
+.empty-state .icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+@media(max-width: 800px) {
+    .github-container {
+        padding: 18px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .github-header h1 {
+        font-size: 24px;
+    }
+}
+</style>
+
+        </head>
+
+        <body>
+
+        <div class="github-container">
+
+            <div class="github-header">
+                <div class="github-icon">🐙</div>
+
+                <h1>GitHub Integration</h1>
+
+                <p>
+                    Track development activities, monitor commits,
+                    and connect GitHub commits with BugFlow issues.
+                </p>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="emoji">📦</div>
+                    <h3>Total Commits</h3>
+                    <h2>{{ total_commits }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="emoji">🔗</div>
+                    <h3>Linked Issues</h3>
+                    <h2>{{ linked_issues }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="emoji">📋</div>
+                    <h3>Unlinked Commits</h3>
+                    <h2>{{ unlinked_commits }}</h2>
+                </div>
+
+            </div>
+
+            <div class="commits-panel">
+
+                <div class="panel-header">
+                    <h2>🚀 Development Activity</h2>
+
+                    <span class="commit-count">
+                        {{ total_commits }} Commits
+                    </span>
+                </div>
+
+                {% if commits %}
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Commit ID</th>
+                                <th>Commit Message</th>
+                                <th>Developer</th>
+                                <th>Bug ID</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for commit in commits %}
+
+                            <tr>
+                                <td>
+                                    <a class="sha-link"
+                                       href="{{ commit[4] }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        {{ commit[0][:7] }}
+                                    </a>
+                                </td>
+
+                                <td>{{ commit[1] }}</td>
+
+                                <td class="author">
+                                    {{ commit[2] }}
+                                </td>
+
+                                <td>
+                                    {% if commit[3] %}
+    <a href="{{ url_for('bug_details', bug_id=commit[3]) }}"
+       class="bug-badge"
+       style="text-decoration: none;">
+        Bug #{{ commit[3] }}
+    </a>
+{% else %}
+    <span class="unlinked-badge">Not Linked</span>
+{% endif %}
+                                </td>
+
+                                <td>
+                                    {{ commit[5] }}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <h3>No GitHub commits found</h3>
+                    <p>Fetch commits from your GitHub repository to see development activity.</p>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        </body>
+        </html>
+        """, commits=commits,
+             total_commits=total_commits,
+             linked_issues=linked_issues,
+             unlinked_commits=unlinked_commits)
+
+    finally:
+        cursor.close()
+        connection.close()
+@app.route("/sync-github", methods=["POST"])
+@login_required
+def sync_github():
+
+    from github_integration import (
+        get_github_commits,
+        save_github_commits
+    )
+
+    commits = get_github_commits()
+
+    if not commits:
+        flash("No GitHub commits found or synchronization failed.", "warning")
+        return redirect(url_for("github_commits"))
+
+    try:
+        save_github_commits(commits)
+        flash(
+            f"Successfully synchronized {len(commits)} GitHub commits!",
+            "success"
+        )
+    except Exception as e:
+        flash(f"GitHub synchronization failed: {str(e)}", "danger")
+
+    return redirect(url_for("github_commits"))
+
 @app.route("/api/bugs/<int:bug_id>", methods=["DELETE"])
 @login_required
 def delete_bug_api(bug_id):
@@ -6489,7 +7177,7 @@ def delete_bug_api(bug_id):
 
 if __name__ == "__main__":
     app.run(debug=True)
-=======
+
 from functools import wraps
 from flask import Flask, request, jsonify, render_template_string, session
 from flask import Flask, render_template, request, redirect, url_for, flash, session
@@ -11942,4 +12630,4 @@ def predict():
 
 if __name__ == "__main__":
     app.run(debug=True)
->>>>>>> f94d435ac443bb5084d22019af6ec8ef9e9306bc
+

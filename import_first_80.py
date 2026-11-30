@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 
 import pandas as pd
 from db import get_connection
@@ -94,7 +94,7 @@ except Exception as e:
 
 finally:
     conn.close()
-=======
+
 
 import pandas as pd
 from db import get_connection
@@ -190,4 +190,4 @@ except Exception as e:
 
 finally:
     conn.close()
->>>>>>> f94d435ac443bb5084d22019af6ec8ef9e9306bc
+

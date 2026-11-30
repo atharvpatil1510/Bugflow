@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 from db import get_connection
 
@@ -23,7 +22,7 @@ cursor.close()
 connection.close()
 
 print("Bug reports table created successfully!")
-=======
+
 
 from db import get_connection
 
@@ -48,4 +47,4 @@ cursor.close()
 connection.close()
 
 print("Bug reports table created successfully!")
->>>>>>> f94d435ac443bb5084d22019af6ec8ef9e9306bc
+
